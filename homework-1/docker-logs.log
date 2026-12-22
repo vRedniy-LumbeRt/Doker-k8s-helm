@@ -1,0 +1,38 @@
+app-1  |  * Serving Flask app 'app'
+app-1  |  * Debug mode: off
+app-1  |  WARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.
+app-1  |  * Running on all addresses ([IP_REDACTED])
+app-1  |  * Running on http://[IP_REDACTED]:8080
+app-1  |  * Running on http://[IP_REDACTED]:8080
+app-1  |  Press CTRL+C to quit
+app-1  | [IP_REDACTED] - - [22/Dec/2026 13:58:29] "GET /ready HTTP/1.1" 503 -
+app-1  | [IP_REDACTED] - - [22/Dec/2026 13:58:44] "GET /ready HTTP/1.1" 503 -
+app-1  | [IP_REDACTED] - - [22/Dec/2026 13:58:45] "GET /ready HTTP/1.1" 200 -
+app-1  | [IP_REDACTED] - - [22/Dec/2026 13:58:45] "GET /notes HTTP/1.1" 200 -
+db-1   | 
+db-1   | PostgreSQL Database directory appears to contain a database; Skipping initialization
+db-1   | 
+db-1   | 2026-12-22 13:58:11.106 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1   | 2026-12-22 13:58:11.106 UTC [1] LOG:  listening on IPv4 address "[IP_REDACTED]", port 5432
+db-1   | 2026-12-22 13:58:11.106 UTC [1] LOG:  listening on IPv6 address "[IP_REDACTED]", port 5432
+db-1   | 2026-12-22 13:58:11.115 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1   | 2026-12-22 13:58:11.127 UTC [28] LOG:  database system was shut down at 2026-12-22 13:58:09 UTC
+db-1   | 2026-12-22 13:58:11.135 UTC [1] LOG:  database system is ready to accept connections
+db-1   | 2026-12-22 13:58:29.189 UTC [1] LOG:  received fast shutdown request
+db-1   | 2026-12-22 13:58:29.195 UTC [1] LOG:  aborting any active transactions
+db-1   | 2026-12-22 13:58:29.198 UTC [1] LOG:  background worker "logical replication launcher" (PID 31) exited with exit code 1
+db-1   | 2026-12-22 13:58:29.200 UTC [26] LOG:  shutting down
+db-1   | 2026-12-22 13:58:29.207 UTC [26] LOG:  checkpoint starting: shutdown immediate
+db-1   | 2026-12-22 13:58:29.241 UTC [26] LOG:  checkpoint complete: wrote 4 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.010 s, sync=0.009 s, total=0.041 s; sync files=3, longest=0.005 s, average=0.003 s; distance=0 kB, estimate=0 kB; lsn=0/19B4AC0, redo lsn=0/19B4AC0
+db-1   | 2026-12-22 13:58:29.245 UTC [1] LOG:  database system is shut down
+db-1   | 
+db-1   | PostgreSQL Database directory appears to contain a database; Skipping initialization
+db-1   | 
+db-1   | 2026-12-22 13:58:44.233 UTC [1] LOG:  starting PostgreSQL 16.16 on x86_64-pc-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+db-1   | 2026-12-22 13:58:44.233 UTC [1] LOG:  listening on IPv4 address "[IP_REDACTED]", port 5432
+db-1   | 2026-12-22 13:58:44.233 UTC [1] LOG:  listening on IPv6 address "[IP_REDACTED]", port 5432
+db-1   | 2026-12-22 13:58:44.244 UTC [1] LOG:  listening on Unix socket "/run/postgresql/.s.PGSQL.5432"
+db-1   | 2026-12-22 13:58:44.268 UTC [29] LOG:  database system was shut down at 2026-12-22 13:58:29 UTC
+db-1   | 2026-12-22 13:58:44.281 UTC [1] LOG:  database system is ready to accept connections
+db-1   | 2026-12-22 14:03:44.368 UTC [27] LOG:  checkpoint starting: time
+db-1   | 2026-12-22 14:03:44.408 UTC [27] LOG:  checkpoint complete: wrote 3 buffers (0.0%); 0 WAL file(s) added, 0 removed, 0 recycled; write=0.013 s, sync=0.006 s, total=0.041 s; sync files=2, longest=0.004 s, average=0.003 s; distance=0 kB, estimate=0 kB; lsn=0/19B4BA8, redo lsn=0/19B4B70
