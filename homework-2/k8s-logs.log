@@ -1,164 +1,192 @@
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl describe nodes | sed -n '/Allocated resources:/,/Events:/p'
+Namespace: 2304-pakhomov-stepan
+
+========== Подключение к новому кластеру ==========
+Client Version: v1.38.0
+Kustomize Version: v5.8.3
+Server Version: v1.37.4+k0s
+NAME                 STATUS   ROLES    AGE   VERSION
+worker-192.168.0.5   Ready    <none>   98m   v1.37.4+k0s
 Allocated resources:
   (Total limits may be over 100 percent, i.e., overcommitted.)
-  Resource           Requests          Limits
-  --------           --------          ------
-  cpu                706m (70%)        4440m (444%)
-  memory             1482277760 (78%)  2696Mi (149%)
-  ephemeral-storage  0 (0%)            0 (0%)
-  hugepages-1Gi      0 (0%)            0 (0%)
-  hugepages-2Mi      0 (0%)            0 (0%)
+  Resource           Requests         Limits
+  --------           --------         ------
+  cpu                732m (36%)       5190m (259%)
+  memory             776586112 (41%)  2328Mi (129%)
+  ephemeral-storage  0 (0%)           0 (0%)
+  hugepages-1Gi      0 (0%)           0 (0%)
+  hugepages-2Mi      0 (0%)           0 (0%)
 Events:              <none>
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl -n "$NS" get statefulset,pods,pvc
-NAME                  READY   AGE
-statefulset.apps/db   1/1     90m
+OK: есть узел Ready.
 
-NAME       READY   STATUS    RESTARTS   AGE
-pod/db-0   1/1     Running   0          51m
+========== Namespace ==========
+NAME                   STATUS   AGE
+2304-pakhomov-stepan   Active   57m
 
-NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-persistentvolumeclaim/data-db-0   Bound    pvc-cf5d5983-1d54-40d2-8214-e09ae928582c   1Gi        RWO            local-path     <unset>                 89m
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl -n "$NS" apply --dry-run=server -f k8s/postgres.yaml
-kubectl -n "$NS" apply -f k8s/postgres.yaml
-kubectl -n "$NS" rollout status statefulset/db --timeout=180s
+========== Разрешения ==========
+yes
+yes
+yes
+yes
+yes
+yes
+yes
+
+========== Local Path Provisioner и StorageClass ==========
+NAME         PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+local-path   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  81m
+NAME         PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+local-path   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  81m
+local-path-storage   local-path-provisioner    1/1     1            1           81m
+
+========== Secret PostgreSQL ==========
+NAME            TYPE     DATA   AGE
+postgres-auth   Opaque   3      57m
+
+========== Текущие параметры ресурсов ==========
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+--
+        resources:
+          requests:
+            storage: 1Gi
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 32Mi
+--
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 64Mi
+
+========== PostgreSQL ==========
 service/db unchanged (server dry run)
 statefulset.apps/db configured (server dry run)
 service/db unchanged
 statefulset.apps/db configured
+Waiting for 1 pods to be ready...
 partitioned roll out complete: 1 new pods have been updated...
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl -n "$NS" get statefulset,svc,pods,pvc
 NAME                  READY   AGE
-statefulset.apps/db   1/1     91m
+statefulset.apps/db   1/1     57m
 
 NAME         TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)    AGE
-service/db   ClusterIP   None         <none>        5432/TCP   91m
+service/db   ClusterIP   None         <none>        5432/TCP   57m
 
 NAME       READY   STATUS    RESTARTS   AGE
-pod/db-0   1/1     Running   0          52m
+pod/db-0   1/1     Running   0          13s
 
 NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-persistentvolumeclaim/data-db-0   Bound    pvc-cf5d5983-1d54-40d2-8214-e09ae928582c   1Gi        RWO            local-path     <unset>                 91m
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl -n "$NS" get pvc data-db-0
-NAME        STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-data-db-0   Bound    pvc-cf5d5983-1d54-40d2-8214-e09ae928582c   1Gi        RWO            local-path     <unset>                 91m
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl -n "$NS" exec db-0 -- pg_isready -h 127.0.0.1 -p 5432 -U notes -d notes
+persistentvolumeclaim/data-db-0   Bound    pvc-c9db53a3-0095-4e35-9e9d-7175c1dbb770   1Gi        RWO            local-path     <unset>                 57m
 127.0.0.1:5432 - accepting connections
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ PV="$(kubectl -n "$NS" get pvc data-db-0 -o jsonpath='{.spec.volumeName}')"
-kubectl get pv "$PV"
-NAME                                       CAPACITY   ACCESS MODES   RECLAIM POLICY   STATUS   CLAIM                            STORAGECLASS   VOLUMEATTRIBUTESCLASS   REASON   AGE
-pvc-cf5d5983-1d54-40d2-8214-e09ae928582c   1Gi        RWO            Delete           Bound    2304-pakhomov-stepan/data-db-0   local-path     <unset>                          17m
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ printf 'Namespace: %s\nImage: %s\n' "$NS" "$APP_IMAGE"
-Namespace: 2304-pakhomov-stepan
-Image: docker.io/vredniylumbert/notes-app:1.0.0
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl set image --local -f k8s/app-deployment.yaml app="$APP_IMAGE" -o yaml | kubectl -n "$NS" apply --dry-run=server -f -
-kubectl -n "$NS" apply -f k8s/app-service.yaml
-kubectl set image --local -f k8s/app-deployment.yaml app="$APP_IMAGE" -o yaml | kubectl -n "$NS" apply -f -
-kubectl -n "$NS" rollout status deployment/app --timeout=180s
+
+========== Приложение ==========
 deployment.apps/app created (server dry run)
 service/app created
 deployment.apps/app created
 Waiting for deployment "app" rollout to finish: 0 of 1 updated replicas are available...
 deployment "app" successfully rolled out
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl -n "$NS" get deployment,statefulset,svc,pods,pvc
-kubectl -n "$NS" get deployment app -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
-kubectl -n "$NS" logs deployment/app -c wait-for-db
-kubectl -n "$NS" logs deployment/app -c app --tail=20
-kubectl -n "$NS" exec deployment/app -c app -- id
-kubectl -n "$NS" get endpointslices -l kubernetes.io/service-name=app
 NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
-deployment.apps/app   1/1     1            1           112s
+deployment.apps/app   1/1     1            1           17s
 
 NAME                  READY   AGE
-statefulset.apps/db   1/1     95m
+statefulset.apps/db   1/1     58m
 
-NAME          TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
-service/app   ClusterIP   10.102.113.48   <none>        8080/TCP   113s
-service/db    ClusterIP   None            <none>        5432/TCP   95m
+NAME          TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/app   ClusterIP   10.99.158.59   <none>        8080/TCP   18s
+service/db    ClusterIP   None           <none>        5432/TCP   58m
 
 NAME                       READY   STATUS    RESTARTS   AGE
-pod/app-6f45bb9867-ck65s   1/1     Running   0          112s
-pod/db-0                   1/1     Running   0          56m
+pod/app-555c44cfbb-dxzsk   1/1     Running   0          18s
+pod/db-0                   1/1     Running   0          35s
 
 NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
-persistentvolumeclaim/data-db-0   Bound    pvc-cf5d5983-1d54-40d2-8214-e09ae928582c   1Gi        RWO            local-path     <unset>                 95m
-docker.io/vredniylumbert/notes-app:1.0.0
+persistentvolumeclaim/data-db-0   Bound    pvc-c9db53a3-0095-4e35-9e9d-7175c1dbb770   1Gi        RWO            local-path     <unset>                 58m
 PostgreSQL is ready
-93.183.80.57 - - [23/Dec/2026 10:29:45] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:29:50] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:29:55] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:00] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:05] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:10] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:15] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:20] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:25] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:30] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:35] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:40] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:45] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:50] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:30:55] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:31:00] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:31:05] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:31:10] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:31:15] "GET /ready HTTP/1.1" 200 -
-93.183.80.57 - - [23/Dec/2026 10:31:20] "GET /ready HTTP/1.1" 200 -
+Образ: dockerhub.timeweb.cloud/vredniylumbert/notes-app:1.0.0
 uid=10001(app) gid=10001(app) groups=10001(app)
-NAME        ADDRESSTYPE   PORTS   ENDPOINTS       AGE
-app-tx4z6   IPv4          8080    10.244.98.252   116s
+
+========== Проверка API и записи в PostgreSQL ==========
+Forwarding from 127.0.0.1:18080 -> 8080
+
+GET /ready
+{"status":"ready"}
+
+HTTP 200
+
+GET /notes
+[]
+
+HTTP 200
+
+POST /notes (1)
+{"id":1,"text":"Kubernetes note 1 (20261224-122349-32191)"}
+
+HTTP 201
+
+POST /notes (2)
+{"id":2,"text":"Kubernetes note 2 (20261224-122349-32191)"}
+
+HTTP 201
+
+GET /notes после записи
+[{"id":1,"text":"Kubernetes note 1 (20261224-122349-32191)"},{"id":2,"text":"Kubernetes note 2 (20261224-122349-32191)"}]
+
+HTTP 200
+API read/write: OK
+ id |                   text                    
+----+-------------------------------------------
+  1 | Kubernetes note 1 (20261224-122349-32191)
+  2 | Kubernetes note 2 (20261224-122349-32191)
+(2 rows)
 
 
+========== Сохранность данных при пересоздании пода ==========
+pod "db-0" deleted from 2304-pakhomov-stepan namespace
+pod/db-0 condition met
+New DB pod: OK
+Same PVC: OK
+Same PV: OK
+ id |                   text                    
+----+-------------------------------------------
+  1 | Kubernetes note 1 (20261224-122349-32191)
+  2 | Kubernetes note 2 (20261224-122349-32191)
+(2 rows)
+
+{"status":"ready"}
 
 
+GET /notes после пересоздания PostgreSQL
+[{"id":1,"text":"Kubernetes note 1 (20261224-122349-32191)"},{"id":2,"text":"Kubernetes note 2 (20261224-122349-32191)"}]
 
+HTTP 200
+Data persistence: OK
 
+========== Итог ==========
+NAME                  READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/app   1/1     1            1           33s
 
+NAME                  READY   AGE
+statefulset.apps/db   1/1     58m
 
+NAME          TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE
+service/app   ClusterIP   10.99.158.59   <none>        8080/TCP   33s
+service/db    ClusterIP   None           <none>        5432/TCP   58m
 
+NAME                       READY   STATUS    RESTARTS   AGE
+pod/app-555c44cfbb-dxzsk   1/1     Running   0          34s
+pod/db-0                   1/1     Running   0          7s
 
-
---------------А это сводка от 24.12, пока кластер отвалился-----------------
-
-
-
-
-bobr@bobr-VirtualBox:~/Рабочий стол/homework-2$ kubectl get pods -A   -o 'custom-columns=NS:.metadata.namespace,NAME:.metadata.name,STATUS:.status.phase,CPU_REQ:.spec.containers[*].resources.requests.cpu,RAM_REQ:.spec.containers[*].resources.requests.memory'
-NS                     NAME                                       STATUS    CPU_REQ   RAM_REQ
-2303-sishchuk-vlad     vlad-items-app-6c644667b9-frpcz            Pending   <none>    <none>
-2303-sishchuk-vlad     vlad-items-db-c77fddc87-lhc88              Pending   <none>    <none>
-2304-pakhomov-stepan   app-6f45bb9867-nsb6r                       Pending   10m       64Mi
-2304-pakhomov-stepan   db-0                                       Pending   10m       64Mi
-calico-system          calico-kube-controllers-6787b5c6d5-tlghx   Running   <none>    <none>
-calico-system          calico-kube-controllers-6787b5c6d5-x7wfx   Pending   <none>    <none>
-calico-system          calico-node-d758q                          Running   250m      <none>
-calico-system          calico-typha-d85878dc8-hgj9x               Running   <none>    <none>
-ignatenkona            shop-api-7494759757-dnsrr                  Pending   15m       64Mi
-ignatenkona            shop-mongo-677df94749-l4bpd                Pending   <none>    <none>
-ignatenkona            shop-web-78f887b4f7-s6mq8                  Pending   10m       32Mi
-kube-system            coredns-757fc459c7-lzbqq                   Running   100m      70Mi
-kube-system            coredns-757fc459c7-wncns                   Pending   100m      70Mi
-kube-system            konnectivity-agent-fphtm                   Running   <none>    <none>
-kube-system            kube-proxy-6wf9r                           Running   <none>    <none>
-kube-system            metrics-server-6c68fc4545-6c42c            Running   10m       30M
-kube-system            metrics-server-6c68fc4545-vrw9l            Pending   10m       30M
-livashinnikov          url-shortener-557968f6fd-fd8nf             Pending   2m        512Ki
-livashinnikov          url-shortener-postgres-0                   Pending   2m        512Ki
-local-path-storage     local-path-provisioner-6fbff9d95b-7kjrm    Running   <none>    <none>
-local-path-storage     local-path-provisioner-6fbff9d95b-vpckq    Pending   <none>    <none>
-m-parkhomenko-2304     postgres-0                                 Pending   <none>    <none>
-m-parkhomenko-2304     todo-788c7d8944-m4qwn                      Pending   <none>    <none>
-miroevsky              books-api-6b7bd7b4f4-r7t4b                 Pending   10m       80Mi
-miroevsky              postgres-0                                 Pending   15m       64Mi
-pavelbobrov            pavelbobrov-lab3-api-6fd6fbfbdb-wbnlq      Pending   1m        12Mi
-pavelbobrov            pavelbobrov-lab3-redis-5c976f586-w592n     Pending   1m        6Mi
-shalin                 irvs-notes-f49958c7f-9m8jk                 Pending   15m       32Mi
-shalin                 irvs-notes-f49958c7f-xvv5t                 Pending   15m       32Mi
-shalin                 postgres-0                                 Pending   30m       128Mi
-skvortsov-stepan       mysqldb-f4f5cf9dc-x4gcq                    Pending   <none>    <none>
-skvortsov-stepan       well-app-6894d968fd-rhlqb                  Pending   <none>    <none>
-tigera-operator        tigera-operator-6987df647d-htggm           Running   <none>    <none>
-tnikolaeva             postgres-0                                 Pending   100m      128Mi
-tnikolaeva             web-74689dc9f5-rc2zp                       Pending   100m      128Mi
-zhamal-balaev-helm     ping-app-7d75764f76-rhf79                  Pending   25m       192Mi
-zhamal-balaev-helm     postgres-0                                 Pending   25m       256Mi
-zhamal-balaev          postgres-0                                 Pending   100m      256Mi
+NAME                              STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-db-0   Bound    pvc-c9db53a3-0095-4e35-9e9d-7175c1dbb770   1Gi        RWO            local-path     <unset>                 58m
+HOMEWORK 2: SUCCESS

@@ -1,5 +1,3 @@
-# Use only if an administrator confirms that the Rancher provisioner is
-# working but a StorageClass named local-path does not yet exist.
 apiVersion: storage.k8s.io/v1
 kind: StorageClass
 metadata:

@@ -29,7 +29,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: postgres
-          image: postgres:16.16-alpine3.25
+          image: dockerhub.timeweb.cloud/library/postgres:16.16-alpine3.25
           imagePullPolicy: IfNotPresent
           ports:
             - name: postgres
