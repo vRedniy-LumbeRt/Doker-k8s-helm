@@ -1,0 +1,27 @@
+app:
+  image:
+    repository: dockerhub.timeweb.cloud/vredniylumbert/notes-app
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 64Mi
+  initResources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 32Mi
+postgresql:
+  image:
+    repository: dockerhub.timeweb.cloud/library/postgres
+  resources:
+    requests:
+      cpu: 10m
+      memory: 64Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi

@@ -1,0 +1,195 @@
+========== Подготовка ==========
+Namespace: 2304-pakhomov-stepan-helm
+Release: notes
+2026-12-24T15:11:51+03:00
+Client Version: v1.38.0
+Kustomize Version: v5.8.3
+Server Version: v1.37.4+k0s
+NAME                 STATUS   ROLES    AGE     VERSION
+worker-[redacted]    Ready    <none>   4h27m   v1.37.4+k0s
+node/worker-[redacted] condition met
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests         Limits
+  --------           --------         ------
+  cpu                742m (37%)       5390m (269%)
+  memory             843694976 (44%)  2392Mi (132%)
+  ephemeral-storage  0 (0%)           0 (0%)
+  hugepages-1Gi      0 (0%)           0 (0%)
+  hugepages-2Mi      0 (0%)           0 (0%)
+Events:              <none>
+
+========== Helm ==========
+
+[tmp]/helm.tar.gz: OK
+v4.3.3+gcd79a89
+
+========== Проверка чарта и StorageClass ==========
+==> Linting notes
+[INFO] Chart.yaml: icon is recommended
+
+1 chart(s) linted, 0 chart(s) failed
+Successfully packaged chart and saved it to: [tmp]/notes-0.1.0.tgz
+NAME         PROVISIONER             BINDING                RECLAIM
+local-path   rancher.io/local-path   WaitForFirstConsumer   Delete
+NAME                     READY   UP-TO-DATE   AVAILABLE   AGE
+local-path-provisioner   1/1     1            1           4h12m
+namespace/2304-pakhomov-stepan-helm created
+NAME                        STATUS   AGE
+2304-pakhomov-stepan-helm   Active   1s
+No resources found in 2304-pakhomov-stepan-helm namespace.
+service/notes-db created (server dry run)
+service/notes-app created (server dry run)
+deployment.apps/notes-app created (server dry run)
+statefulset.apps/notes-db created (server dry run)
+
+========== Secret ==========
+secret/notes-postgres-auth created
+
+========== Helm install / upgrade ==========
+Release "notes" does not exist. Installing it now.
+NAME: notes
+LAST DEPLOYED: Thu Dec 24 15:14:08 2026
+NAMESPACE: 2304-pakhomov-stepan-helm
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+partitioned roll out complete: 1 new pods have been updated...
+deployment "notes-app" successfully rolled out
+NAME 	NAMESPACE                	REVISION	UPDATED                              	STATUS  	CHART      	APP VERSION
+notes	2304-pakhomov-stepan-helm	1       	2026-12-24 15:14:08.8131816 +0300 MSK	deployed	notes-0.1.0	1.0.0
+NAME: notes
+LAST DEPLOYED: Thu Dec 24 15:14:08 2026
+NAMESPACE: 2304-pakhomov-stepan-helm
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+RESOURCES:
+==> v1/StatefulSet
+NAME       READY   AGE
+notes-db   1/1     43s
+
+==> v1/Service
+NAME       TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)    AGE
+notes-db   ClusterIP   None         <none>        5432/TCP   43s
+notes-app   ClusterIP   [redacted]    <none>   8080/TCP   43s
+
+==> v1/Deployment
+NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+notes-app   1/1     1            1           43s
+
+==> v1/Pod(related)
+NAME                        READY   STATUS    RESTARTS   AGE
+notes-app-df5df78d8-cgqxq   1/1     Running   0          43s
+notes-db-0   1/1   Running   0     43s
+
+TEST SUITE: None
+REVISION	UPDATED                 	STATUS  	CHART      	APP VERSION	DESCRIPTION
+1       	Thu Dec 24 15:14:08 2026	deployed	notes-0.1.0	1.0.0      	Install complete
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/notes-app   1/1     1            1           45s
+
+NAME                        READY   AGE
+statefulset.apps/notes-db   1/1     45s
+
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/notes-app-df5df78d8-cgqxq   1/1     Running   0          45s
+pod/notes-db-0                  1/1     Running   0          45s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-notes-db-0   Bound    pvc-[redacted]                             1Gi        RWO            local-path     <unset>                 45s
+
+NAME                TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)    AGE
+service/notes-app   ClusterIP   [redacted]    <none>        8080/TCP   45s
+service/notes-db    ClusterIP   None          <none>        5432/TCP   45s
+
+========== Проверка API и PostgreSQL ==========
+Forwarding from 127.0.0.1:18081 -> 8080
+{"status":"ready"}
+
+GET /ready
+{"status":"ready"}
+
+HTTP 200
+GET /notes
+[]
+
+HTTP 200
+POST /notes
+{"id":1,"text":"Helm note 1 (20261224-151500-7429)"}
+
+HTTP 201
+POST /notes
+{"id":2,"text":"Helm note 2 (20261224-151500-7429)"}
+
+HTTP 201
+GET /notes
+[{"id":1,"text":"Helm note 1 (20261224-151500-7429)"},{"id":2,"text":"Helm note 2 (20261224-151500-7429)"}]
+
+HTTP 200
+ id |                text
+----+------------------------------------
+  1 | Helm note 1 (20261224-151500-7429)
+  2 | Helm note 2 (20261224-151500-7429)
+(2 rows)
+
+========== Проверка сохранности данных ==========
+pod "notes-db-0" deleted from 2304-pakhomov-stepan-helm namespace
+pod/notes-db-0 condition met
+pod/notes-db-0 condition met
+ id |                text
+----+------------------------------------
+  1 | Helm note 1 (20261224-151500-7429)
+  2 | Helm note 2 (20261224-151500-7429)
+(2 rows)
+
+Forwarding from 127.0.0.1:18081 -> 8080
+{"status":"ready"}
+
+GET /notes
+[{"id":1,"text":"Helm note 1 (20261224-151500-7429)"},{"id":2,"text":"Helm note 2 (20261224-151500-7429)"}]
+
+HTTP 200
+
+========== Демонстрация Helm upgrade и rollback ==========
+NAME: notes
+LAST DEPLOYED: Thu Dec 24 15:15:19 2026
+NAMESPACE: 2304-pakhomov-stepan-helm
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+REVISION	UPDATED                 	STATUS    	CHART      	APP VERSION	DESCRIPTION
+1       	Thu Dec 24 15:14:08 2026	superseded	notes-0.1.0	1.0.0      	Install complete
+2       	Thu Dec 24 15:15:19 2026	superseded	notes-0.1.0	1.0.0      	Upgrade complete
+3       	Thu Dec 24 15:15:26 2026	deployed  	notes-0.1.0	1.0.0      	Rollback to 1
+
+========== Итог ==========
+partitioned roll out complete: 1 new pods have been updated...
+deployment "notes-app" successfully rolled out
+Forwarding from 127.0.0.1:18081 -> 8080
+{"status":"ready"}
+
+GET /notes
+[{"id":1,"text":"Helm note 1 (20261224-151500-7429)"},{"id":2,"text":"Helm note 2 (20261224-151500-7429)"}]
+
+HTTP 200
+NAME 	NAMESPACE                	REVISION	UPDATED                                	STATUS  	CHART      	APP VERSION
+notes	2304-pakhomov-stepan-helm	3       	2026-12-24 15:15:26.826571894 +0300 MSK	deployed	notes-0.1.0	1.0.0
+NAME                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/notes-app   1/1     1            1           107s
+
+NAME                        READY   AGE
+statefulset.apps/notes-db   1/1     107s
+
+NAME                            READY   STATUS    RESTARTS   AGE
+pod/notes-app-df5df78d8-cgqxq   1/1     Running   0          107s
+pod/notes-db-0                  1/1     Running   0          49s
+
+NAME                                    STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/data-notes-db-0   Bound    pvc-[redacted]                             1Gi        RWO            local-path     <unset>                 107s
+
+NAME                TYPE        CLUSTER-IP    EXTERNAL-IP   PORT(S)    AGE
+service/notes-app   ClusterIP   [redacted]    <none>        8080/TCP   107s
+service/notes-db    ClusterIP   None          <none>        5432/TCP   107s

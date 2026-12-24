@@ -1,0 +1,43 @@
+app:
+  replicaCount: 1
+  image:
+    repository: docker.io/vredniylumbert/notes-app
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  service:
+    port: 8080
+  resources:
+    requests:
+      cpu: 25m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+  initResources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 100m
+      memory: 64Mi
+
+postgresql:
+  image:
+    repository: docker.io/library/postgres
+    tag: "16.16-alpine3.25"
+    pullPolicy: IfNotPresent
+  database: notes
+  username: notes
+  existingSecret: ""
+  persistence:
+    storageClass: local-path
+    size: 1Gi
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 256Mi
+
+clusterDomain: cluster.local
